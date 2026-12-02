@@ -18,6 +18,7 @@ betterleaks = "latest"
 zig = "latest"
 clojure = "latest"
 java = "temurin-25"
+rust = "latest"
 
 [settings]
 # Ignore tool versions published less than 3 days ago, so a compromised

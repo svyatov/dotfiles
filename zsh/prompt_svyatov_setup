@@ -60,6 +60,11 @@ function prompt_svyatov_current_go {
   echo "G/${version%.*}"
 }
 
+function prompt_svyatov_current_rust {
+  local version=$(mise current rust)
+  echo "R/${version%.*}"
+}
+
 function prompt_svyatov_pwd {
   local pwd="${PWD/#$HOME/~}"
 
@@ -124,7 +129,7 @@ function prompt_svyatov_setup {
 
   # Define prompts.
   PROMPT='%F{yellow}%T%f %F{cyan}${_prompt_svyatov_pwd}%f${git_info:+${(e)git_info[prompt]}}%(!. %B%F{red}#%f%b.)${editor_info[keymap]} '
-  RPROMPT='${editor_info[overwrite]}%(?:: %F{red}⏎%f)${VIM:+" %B%F{green}V%f%b"}${git_info[rprompt]} [%F{160}$(prompt_svyatov_current_ruby)%f][%F{70}$(prompt_svyatov_current_python)%f][%F{178}$(prompt_svyatov_current_nodejs)%f][%F{75}$(prompt_svyatov_current_go)%f]'
+  RPROMPT='${editor_info[overwrite]}%(?:: %F{red}⏎%f)${VIM:+" %B%F{green}V%f%b"}${git_info[rprompt]} [%F{160}$(prompt_svyatov_current_ruby)%f][%F{70}$(prompt_svyatov_current_python)%f][%F{178}$(prompt_svyatov_current_nodejs)%f][%F{75}$(prompt_svyatov_current_go)%f][%F{white}$(prompt_svyatov_current_rust)%f]'
   SPROMPT='zsh: correct %F{red}%R%f to %F{green}%r%f [nyae]? '
 }
 
