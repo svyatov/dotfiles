@@ -69,3 +69,5 @@ test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell
 
 # Source local customizations (machine-specific, not in git)
 [[ -f "${HOME}/.zshrc.local" ]] && source "${HOME}/.zshrc.local"
+
+. "$HOME/.config/laravel-cli/env.sh"
