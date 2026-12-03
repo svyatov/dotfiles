@@ -17,7 +17,7 @@ export PATH="$PATH:$HOME/.config/emacs/bin"
 export PATH="$PATH:$HOME/go/bin"
 
 # Postgres.app
-export PATH="$PATH:/Applications/Postgres.app/Contents/Versions/16/bin"
+export PATH="$PATH:/Applications/Postgres.app/Contents/Versions/19/bin"
 
 # Added by Toolbox App
 export PATH="$PATH:/Users/leonid/Library/Application Support/JetBrains/Toolbox/scripts"
