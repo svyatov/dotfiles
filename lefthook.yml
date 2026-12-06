@@ -8,7 +8,7 @@ pre-commit:
       run: git diff --cached --check
 
     - name: bash syntax
-      glob: "{setup,uninstall,servers/*,cursor/*}.sh"
+      glob: "{setup,uninstall,servers/*,cursor/*,agy/*}.sh"
       run: for f in {staged_files}; do bash -n "$f" || exit 1; done
 
     - name: zsh syntax

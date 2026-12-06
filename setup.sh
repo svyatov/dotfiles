@@ -97,6 +97,7 @@ Files that will be symlinked:
     ~/.claude/skills/track-contrib <- claude/skills/track-contrib
     ~/.local/bin/track-contrib <- claude/skills/track-contrib/track-contrib
     ~/.codex/AGENTS.md <- codex/AGENTS.md
+    ~/.gemini/antigravity-cli/statusline-command.sh <- agy/statusline-command.sh
     ~/Library/Application Support/Cursor/User/settings.json <- cursor/settings.json
     ~/Library/Application Support/Cursor/User/keybindings.json <- cursor/keybindings.json
     ~/.cursor/mcp.json <- cursor/mcp.json
@@ -411,6 +412,16 @@ fi
 backup_file "${CODEX_CONFIG_DIR}/AGENTS.md"
 symlink_from_dotfiles "codex/AGENTS.md" "${CODEX_CONFIG_DIR}/AGENTS.md"
 
+### Setting up Antigravity CLI
+##############################
+echo ""
+echo "Setting up Antigravity CLI..."
+AGY_CONFIG_DIR="${HOME}/.gemini/antigravity-cli"
+if [[ "$DRY_RUN" != true ]]; then
+    mkdir -p "${AGY_CONFIG_DIR}"
+fi
+symlink_from_dotfiles "agy/statusline-command.sh" "${AGY_CONFIG_DIR}/statusline-command.sh"
+
 ### Verification
 ################
 if [[ "$DRY_RUN" != true ]]; then
@@ -436,6 +447,7 @@ if [[ "$DRY_RUN" != true ]]; then
     verify_symlink "${CLAUDE_SKILLS_DIR}/track-contrib" "${DOTFILES_DIR}/claude/skills/track-contrib" || VERIFY_FAILED=1
     verify_symlink "${LOCAL_BIN_DIR}/track-contrib" "${DOTFILES_DIR}/claude/skills/track-contrib/track-contrib" || VERIFY_FAILED=1
     verify_symlink "${CODEX_CONFIG_DIR}/AGENTS.md" "${DOTFILES_DIR}/codex/AGENTS.md" || VERIFY_FAILED=1
+    verify_symlink "${AGY_CONFIG_DIR}/statusline-command.sh" "${DOTFILES_DIR}/agy/statusline-command.sh" || VERIFY_FAILED=1
     verify_symlink "${CURSOR_CONFIG_DIR}/settings.json" "${DOTFILES_DIR}/cursor/settings.json" || VERIFY_FAILED=1
     verify_symlink "${CURSOR_CONFIG_DIR}/keybindings.json" "${DOTFILES_DIR}/cursor/keybindings.json" || VERIFY_FAILED=1
     verify_symlink "${CURSOR_DOT_DIR}/mcp.json" "${DOTFILES_DIR}/cursor/mcp.json" || VERIFY_FAILED=1

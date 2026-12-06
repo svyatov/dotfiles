@@ -25,6 +25,7 @@ SYMLINKS=(
     "${HOME}/.claude/skills/track-contrib"
     "${HOME}/.local/bin/track-contrib"
     "${HOME}/.codex/AGENTS.md"
+    "${HOME}/.gemini/antigravity-cli/statusline-command.sh"
     "${HOME}/Library/Application Support/Cursor/User/settings.json"
     "${HOME}/Library/Application Support/Cursor/User/keybindings.json"
     "${HOME}/.cursor/mcp.json"
