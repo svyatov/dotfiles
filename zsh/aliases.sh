@@ -49,7 +49,7 @@ safe_alias cx 'codex'
 safe_alias cxupd 'codex app-server daemon update && codex app-server daemon restart'
 safe_alias cxup 'codex plugin marketplace upgrade && codex app-server daemon restart'
 safe_alias cxadd 'codex plugin marketplace add'
-safe_alias ai 'omp' # oh-my-pi
+safe_alias ai 'agy' # oh-my-pi
 safe_alias ag 'agent' # cursor cli
 safe_alias astats 'alias_stats'
 safe_alias contrib 'track-contrib'
