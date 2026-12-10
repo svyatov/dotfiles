@@ -11,7 +11,7 @@ module OrphanReaper
   DEFAULT_RUNAWAY_MIN_AGE_MINUTES = 5
   DEFAULT_GRACE_SECONDS = 3
 
-  AGENT_BROWSER_DAEMON_RE = %r{agent-browser/bin/agent-browser}
+  AGENT_BROWSER_DAEMON_RE = %r{/bin/agent-browser(?:-darwin-\w+)?(?:\s|$)}
   DEV_SERVER_RE = %r{
     \b(astro|vite|next|nuxt|wrangler|webpack|parcel|turbopack|rails|puma|rackup)\b
     | \bmix\s+phx\.server\b

@@ -34,6 +34,17 @@ class ReapOrphansTest < Minitest::Test
     assert_empty plan[:dev_servers]
   end
 
+  def test_reaps_v045_scoped_package_and_bin_agent_browser_daemons
+    ps_output = <<~PS
+      50001     1      45:00  0.0   0:05.00 #{HOME}/.bun/install/global/node_modules/@agent-browser/cli-darwin-arm64/bin/agent-browser
+      50002     1      45:00  0.0   0:05.00 #{HOME}/.bun/bin/agent-browser --daemon
+    PS
+
+    plan = OrphanReaper.plan(ps_output, home: HOME, max_idle_minutes: 30)
+
+    assert_equal [50_001, 50_002], plan[:browser_reap].map { |p| p[:pid] }.sort
+  end
+
   def test_reaps_runaway_agent_browser_chrome_before_idle_threshold
     ps_output = <<~PS
       30001     1      08:00  0.0   0:02.00 #{HOME}/.bun/install/global/node_modules/agent-browser/bin/agent-browser-darwin-arm64
