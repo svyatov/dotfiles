@@ -98,6 +98,7 @@ Files that will be symlinked:
     ~/.local/bin/track-contrib <- claude/skills/track-contrib/track-contrib
     ~/.local/bin/reap-orphans <- bin/reap-orphans
     ~/.codex/AGENTS.md <- codex/AGENTS.md
+    ~/.gemini/config/AGENTS.md <- agy/AGENTS.md
     ~/.gemini/antigravity-cli/statusline-command.sh <- agy/statusline-command.sh
     ~/Library/Application Support/Cursor/User/settings.json <- cursor/settings.json
     ~/Library/Application Support/Cursor/User/keybindings.json <- cursor/keybindings.json
@@ -417,14 +418,18 @@ fi
 backup_file "${CODEX_CONFIG_DIR}/AGENTS.md"
 symlink_from_dotfiles "codex/AGENTS.md" "${CODEX_CONFIG_DIR}/AGENTS.md"
 
-### Setting up Antigravity CLI
-##############################
+### Setting up Antigravity
+##########################
 echo ""
-echo "Setting up Antigravity CLI..."
+echo "Setting up Antigravity..."
+AGY_GLOBAL_CONFIG_DIR="${HOME}/.gemini/config"
 AGY_CONFIG_DIR="${HOME}/.gemini/antigravity-cli"
 if [[ "$DRY_RUN" != true ]]; then
+    mkdir -p "${AGY_GLOBAL_CONFIG_DIR}"
     mkdir -p "${AGY_CONFIG_DIR}"
 fi
+backup_file "${AGY_GLOBAL_CONFIG_DIR}/AGENTS.md"
+symlink_from_dotfiles "agy/AGENTS.md" "${AGY_GLOBAL_CONFIG_DIR}/AGENTS.md"
 symlink_from_dotfiles "agy/statusline-command.sh" "${AGY_CONFIG_DIR}/statusline-command.sh"
 
 ### Setting up macOS LaunchAgents
@@ -473,6 +478,7 @@ if [[ "$DRY_RUN" != true ]]; then
     verify_symlink "${LOCAL_BIN_DIR}/track-contrib" "${DOTFILES_DIR}/claude/skills/track-contrib/track-contrib" || VERIFY_FAILED=1
     verify_symlink "${LOCAL_BIN_DIR}/reap-orphans" "${DOTFILES_DIR}/bin/reap-orphans" || VERIFY_FAILED=1
     verify_symlink "${CODEX_CONFIG_DIR}/AGENTS.md" "${DOTFILES_DIR}/codex/AGENTS.md" || VERIFY_FAILED=1
+    verify_symlink "${AGY_GLOBAL_CONFIG_DIR}/AGENTS.md" "${DOTFILES_DIR}/agy/AGENTS.md" || VERIFY_FAILED=1
     verify_symlink "${AGY_CONFIG_DIR}/statusline-command.sh" "${DOTFILES_DIR}/agy/statusline-command.sh" || VERIFY_FAILED=1
     verify_symlink "${CURSOR_CONFIG_DIR}/settings.json" "${DOTFILES_DIR}/cursor/settings.json" || VERIFY_FAILED=1
     verify_symlink "${CURSOR_CONFIG_DIR}/keybindings.json" "${DOTFILES_DIR}/cursor/keybindings.json" || VERIFY_FAILED=1

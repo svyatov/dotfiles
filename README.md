@@ -36,7 +36,7 @@ A curated collection of shell configurations, aliases, and functions optimized f
 ├── nvim/                       # Neovim configuration with cheatsheet
 ├── claude/                     # Claude Code settings, plugins, skills, output styles
 ├── codex/                      # Codex instructions and stable configuration
-├── agy/                        # Antigravity CLI status line script
+├── agy/                        # Antigravity instructions and CLI status line script
 ├── cursor/                     # Cursor editor settings, keybindings, MCP
 ├── ghostty/                    # Ghostty terminal configuration
 ├── herdr/                      # herdr terminal workspace manager configuration
@@ -134,6 +134,7 @@ model sees.
 | `claude/skills/track-contrib/track-contrib` | `~/.local/bin/track-contrib` | The same script on `PATH`, behind the `contrib` alias |
 | `bin/reap-orphans` | `~/.local/bin/reap-orphans` | Reaps stale `agent-browser` / Chrome for Testing processes and flags orphaned `PPID = 1` dev servers |
 | `codex/AGENTS.md` | `~/.codex/AGENTS.md` | Global Codex preferences |
+| `agy/AGENTS.md` | `~/.gemini/config/AGENTS.md` | Global Antigravity preferences |
 | `agy/statusline-command.sh` | `~/.gemini/antigravity-cli/statusline-command.sh` | Antigravity CLI status line |
 | `cursor/settings.json` | `~/Library/.../Cursor/User/settings.json` | Cursor editor settings |
 | `cursor/keybindings.json` | `~/Library/.../Cursor/User/keybindings.json` | Cursor keybindings |

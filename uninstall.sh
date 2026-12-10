@@ -26,6 +26,7 @@ SYMLINKS=(
     "${HOME}/.local/bin/track-contrib"
     "${HOME}/.local/bin/reap-orphans"
     "${HOME}/.codex/AGENTS.md"
+    "${HOME}/.gemini/config/AGENTS.md"
     "${HOME}/.gemini/antigravity-cli/statusline-command.sh"
     "${HOME}/Library/Application Support/Cursor/User/settings.json"
     "${HOME}/Library/Application Support/Cursor/User/keybindings.json"
