@@ -4,6 +4,7 @@ export LANG=en_US.UTF-8
 export LC_CTYPE=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 export ERL_AFLAGS="-kernel shell_history enabled" # Enables history for Elixir iex console
+export AGENT_BROWSER_IDLE_TIMEOUT_MS=600000 # Auto-shutdown idle agent-browser daemons after 10 min
 
 # export no_proxy="localhost,127.0.0.0/8,*.local"
 

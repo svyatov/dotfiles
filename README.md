@@ -42,7 +42,8 @@ A curated collection of shell configurations, aliases, and functions optimized f
 ├── herdr/                      # herdr terminal workspace manager configuration
 ├── mise/                       # mise global tool versions
 ├── bun/                        # bun install settings
-├── bin/                        # Helper scripts (alias_stats)
+├── bin/                        # Helper scripts (alias_stats, reap-orphans)
+├── launchd/                    # macOS LaunchAgent templates
 ├── servers/                    # Lightweight shell config for remote Linux servers
 ├── Brewfile                    # Homebrew dependencies
 ├── setup.sh                    # Installation script
@@ -131,6 +132,7 @@ model sees.
 | `claude/skills/brain` | `~/.claude/skills/brain` | Repo-hosted Claude Code skill |
 | `claude/skills/track-contrib` | `~/.claude/skills/track-contrib` | Repo-hosted Claude Code skill |
 | `claude/skills/track-contrib/track-contrib` | `~/.local/bin/track-contrib` | The same script on `PATH`, behind the `contrib` alias |
+| `bin/reap-orphans` | `~/.local/bin/reap-orphans` | Reaps stale `agent-browser` / Chrome for Testing processes and flags orphaned `PPID = 1` dev servers |
 | `codex/AGENTS.md` | `~/.codex/AGENTS.md` | Global Codex preferences |
 | `agy/statusline-command.sh` | `~/.gemini/antigravity-cli/statusline-command.sh` | Antigravity CLI status line |
 | `cursor/settings.json` | `~/Library/.../Cursor/User/settings.json` | Cursor editor settings |
@@ -167,6 +169,12 @@ them without changing projects, plugins, hooks, or other live settings.
 | `codex/config-sync.rb` | Apply stable Codex settings (`--status`, `--dry-run`) |
 | `cursor/install-extensions.sh` | Install Cursor extensions from list |
 | `bin/alias_stats` | Alias usage stats with colorful grouped output |
+
+**macOS LaunchAgents (rendered and loaded by `setup.sh`):**
+
+| Template | Installed to | Purpose |
+|----------|--------------|---------|
+| `launchd/com.svyatov.reap-orphans.plist.template` | `~/Library/LaunchAgents/com.svyatov.reap-orphans.plist` | Runs `reap-orphans` every 15 minutes (`~/Library/Logs/reap-orphans.log`) |
 
 **Release-age floor (not installed by `setup.sh`):**
 

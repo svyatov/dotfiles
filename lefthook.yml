@@ -16,7 +16,7 @@ pre-commit:
       run: for f in {staged_files}; do zsh -n "$f" || exit 1; done
 
     - name: ruby syntax
-      glob: "{*.rb,bin/alias_stats}"
+      glob: "{*.rb,bin/alias_stats,bin/reap-orphans}"
       run: for f in {staged_files}; do ruby -wc "$f" > /dev/null || exit 1; done
 
     - name: json
@@ -34,6 +34,10 @@ pre-commit:
     - name: track-contrib tests
       glob: "claude/skills/track-contrib/*"
       run: python3 claude/skills/track-contrib/test_check.py
+
+    - name: reap-orphans tests
+      glob: "bin/reap-orphans*"
+      run: ruby bin/reap-orphans_test.rb
 
 commit-msg:
   jobs:

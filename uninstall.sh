@@ -24,6 +24,7 @@ SYMLINKS=(
     "${HOME}/.claude/skills/brain"
     "${HOME}/.claude/skills/track-contrib"
     "${HOME}/.local/bin/track-contrib"
+    "${HOME}/.local/bin/reap-orphans"
     "${HOME}/.codex/AGENTS.md"
     "${HOME}/.gemini/antigravity-cli/statusline-command.sh"
     "${HOME}/Library/Application Support/Cursor/User/settings.json"
@@ -112,6 +113,20 @@ fi
 for file in "${SYMLINKS[@]}"; do
     remove_symlink "$file"
 done
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    LAUNCH_AGENT_LABEL="com.svyatov.reap-orphans"
+    LAUNCH_AGENT_PLIST="${HOME}/Library/LaunchAgents/${LAUNCH_AGENT_LABEL}.plist"
+    if [[ -f "$LAUNCH_AGENT_PLIST" ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            echo "[DRY RUN] Would unload and remove LaunchAgent: $LAUNCH_AGENT_PLIST"
+        else
+            launchctl bootout "gui/$(id -u)/${LAUNCH_AGENT_LABEL}" 2>/dev/null || true
+            rm "$LAUNCH_AGENT_PLIST"
+            echo "Removed LaunchAgent: $LAUNCH_AGENT_PLIST"
+        fi
+    fi
+fi
 
 echo ""
 if [[ "$DRY_RUN" == true ]]; then

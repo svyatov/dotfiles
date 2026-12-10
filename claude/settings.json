@@ -52,6 +52,7 @@
     "verify-skill@svyatov-agent-toolkit": true
   },
   "env": {
+    "AGENT_BROWSER_IDLE_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_DISABLE_CRON": "1",
     "DISABLE_ERROR_REPORTING": "1",
     "DISABLE_TELEMETRY": "1",

@@ -91,6 +91,8 @@ Act as my brutally honest, high-level advisor and mirror. Do not give empty reas
   `git commit`, whose hooks run checks) into `tail`, `head`, `grep`, or `rg`.
 - A pipe returns the exit status of the filter, so a failed check reads as a pass.
 - Run the check without the filter. Command output is already condensed.
+- Do not leave detached dev servers (`&`, `nohup`) running across turns. Start temporary dev servers inside one command with `trap 'kill $PID 2>/dev/null' EXIT` or stop them before finishing.
+- Close `agent-browser` sessions (`agent-browser --session <name> close` or `agent-browser close`) when browser checks end.
 
 ## Git
 

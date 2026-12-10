@@ -96,6 +96,7 @@ Files that will be symlinked:
     ~/.claude/skills/brain <- claude/skills/brain
     ~/.claude/skills/track-contrib <- claude/skills/track-contrib
     ~/.local/bin/track-contrib <- claude/skills/track-contrib/track-contrib
+    ~/.local/bin/reap-orphans <- bin/reap-orphans
     ~/.codex/AGENTS.md <- codex/AGENTS.md
     ~/.gemini/antigravity-cli/statusline-command.sh <- agy/statusline-command.sh
     ~/Library/Application Support/Cursor/User/settings.json <- cursor/settings.json
@@ -111,6 +112,9 @@ Synced rather than symlinked:
     Reconcile an existing one with claude/settings-sync.rb (alias: csync).
     ~/.codex/config.toml <- stable keys from codex/config.toml.
     Apply them with codex/config-sync.rb.
+
+Rendered and loaded on macOS:
+    ~/Library/LaunchAgents/com.svyatov.reap-orphans.plist <- launchd/com.svyatov.reap-orphans.plist.template
 EOF
     exit 0
 fi
@@ -382,6 +386,7 @@ if [[ "$DRY_RUN" != true ]]; then
     mkdir -p "${LOCAL_BIN_DIR}"
 fi
 symlink_from_dotfiles "claude/skills/track-contrib/track-contrib" "${LOCAL_BIN_DIR}/track-contrib"
+symlink_from_dotfiles "bin/reap-orphans" "${LOCAL_BIN_DIR}/reap-orphans"
 
 # Drop symlinks left behind by skills that no longer exist in the repo
 if [[ "$DRY_RUN" != true ]]; then
@@ -422,6 +427,26 @@ if [[ "$DRY_RUN" != true ]]; then
 fi
 symlink_from_dotfiles "agy/statusline-command.sh" "${AGY_CONFIG_DIR}/statusline-command.sh"
 
+### Setting up macOS LaunchAgents
+#################################
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    echo ""
+    echo "Setting up LaunchAgents..."
+    LAUNCH_AGENTS_DIR="${HOME}/Library/LaunchAgents"
+    LAUNCH_AGENT_LABEL="com.svyatov.reap-orphans"
+    LAUNCH_AGENT_PLIST="${LAUNCH_AGENTS_DIR}/${LAUNCH_AGENT_LABEL}.plist"
+    LAUNCH_AGENT_TEMPLATE="${DOTFILES_DIR}/launchd/${LAUNCH_AGENT_LABEL}.plist.template"
+    if [[ "$DRY_RUN" == true ]]; then
+        echo "[DRY RUN] Would render and load LaunchAgent: ${LAUNCH_AGENT_PLIST}"
+    else
+        mkdir -p "${LAUNCH_AGENTS_DIR}" "${HOME}/Library/Logs"
+        sed "s|__HOME__|${HOME}|g" "${LAUNCH_AGENT_TEMPLATE}" > "${LAUNCH_AGENT_PLIST}"
+        launchctl bootout "gui/$(id -u)/${LAUNCH_AGENT_LABEL}" 2>/dev/null || true
+        launchctl bootstrap "gui/$(id -u)" "${LAUNCH_AGENT_PLIST}"
+        echo "Loaded LaunchAgent: ${LAUNCH_AGENT_PLIST}"
+    fi
+fi
+
 ### Verification
 ################
 if [[ "$DRY_RUN" != true ]]; then
@@ -446,6 +471,7 @@ if [[ "$DRY_RUN" != true ]]; then
     verify_symlink "${CLAUDE_SKILLS_DIR}/brain" "${DOTFILES_DIR}/claude/skills/brain" || VERIFY_FAILED=1
     verify_symlink "${CLAUDE_SKILLS_DIR}/track-contrib" "${DOTFILES_DIR}/claude/skills/track-contrib" || VERIFY_FAILED=1
     verify_symlink "${LOCAL_BIN_DIR}/track-contrib" "${DOTFILES_DIR}/claude/skills/track-contrib/track-contrib" || VERIFY_FAILED=1
+    verify_symlink "${LOCAL_BIN_DIR}/reap-orphans" "${DOTFILES_DIR}/bin/reap-orphans" || VERIFY_FAILED=1
     verify_symlink "${CODEX_CONFIG_DIR}/AGENTS.md" "${DOTFILES_DIR}/codex/AGENTS.md" || VERIFY_FAILED=1
     verify_symlink "${AGY_CONFIG_DIR}/statusline-command.sh" "${DOTFILES_DIR}/agy/statusline-command.sh" || VERIFY_FAILED=1
     verify_symlink "${CURSOR_CONFIG_DIR}/settings.json" "${DOTFILES_DIR}/cursor/settings.json" || VERIFY_FAILED=1

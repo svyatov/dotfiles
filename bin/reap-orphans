@@ -1,0 +1,260 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'open3'
+require 'optparse'
+
+module OrphanReaper
+  DEFAULT_MAX_IDLE_MINUTES = 30
+  DEFAULT_RUNAWAY_CPU_PCT = 60.0
+  DEFAULT_RUNAWAY_CPU_MINUTES = 15
+  DEFAULT_RUNAWAY_MIN_AGE_MINUTES = 5
+  DEFAULT_GRACE_SECONDS = 3
+
+  AGENT_BROWSER_DAEMON_RE = %r{agent-browser/bin/agent-browser}
+  DEV_SERVER_RE = %r{
+    \b(astro|vite|next|nuxt|wrangler|webpack|parcel|turbopack|rails|puma|rackup)\b
+    | \bmix\s+phx\.server\b
+    | \bhugo\s+server\b
+    | \bbin/dev\b
+  }x
+
+  module_function
+
+  def parse_duration(str)
+    s = str.to_s.strip
+    days = 0
+    if s.include?('-')
+      day_part, s = s.split('-', 2)
+      days = day_part.to_i
+    end
+    parts = s.split(':').map { |p| p.to_f.to_i }
+    case parts.length
+    when 2
+      (days * 86_400) + (parts[0] * 60) + parts[1]
+    when 3
+      (days * 86_400) + (parts[0] * 3600) + (parts[1] * 60) + parts[2]
+    else
+      0
+    end
+  end
+
+  def parse_ps(ps_output)
+    procs = {}
+    ps_output.each_line do |line|
+      next unless line =~ /^\s*(\d+)\s+(\d+)\s+(\S+)\s+([\d.]+)\s+(\S+)\s+(.+)$/
+
+      pid = Regexp.last_match(1).to_i
+      procs[pid] = {
+        pid: pid,
+        ppid: Regexp.last_match(2).to_i,
+        etime: Regexp.last_match(3),
+        elapsed_seconds: parse_duration(Regexp.last_match(3)),
+        cpu: Regexp.last_match(4).to_f,
+        cputime: Regexp.last_match(5),
+        cpu_seconds: parse_duration(Regexp.last_match(5)),
+        cmd: Regexp.last_match(6).strip
+      }
+    end
+    procs
+  end
+
+  def agent_browser_daemon?(proc)
+    proc[:ppid] == 1 && proc[:cmd].match?(AGENT_BROWSER_DAEMON_RE)
+  end
+
+  def agent_browser_chrome?(proc)
+    proc[:cmd].include?('/.agent-browser/browsers/')
+  end
+
+  def orphaned_chrome_for_testing?(proc)
+    proc[:ppid] == 1 && proc[:cmd].include?('Google Chrome for Testing.app')
+  end
+
+  def runaway_browser?(proc, cpu_pct: DEFAULT_RUNAWAY_CPU_PCT,
+                       cpu_minutes: DEFAULT_RUNAWAY_CPU_MINUTES,
+                       min_age_minutes: DEFAULT_RUNAWAY_MIN_AGE_MINUTES)
+    return false unless agent_browser_chrome?(proc) || orphaned_chrome_for_testing?(proc)
+
+    proc[:cpu_seconds] >= (cpu_minutes * 60) ||
+      (proc[:cpu] >= cpu_pct && proc[:elapsed_seconds] >= (min_age_minutes * 60))
+  end
+
+  def orphaned_dev_server?(proc, home:, max_idle_seconds:)
+    return false unless proc[:ppid] == 1
+    return false unless proc[:elapsed_seconds] >= max_idle_seconds
+    return false unless proc[:cmd].include?(File.join(home, 'Projects', ''))
+
+    proc[:cmd].match?(DEV_SERVER_RE)
+  end
+
+  def plan(ps_output, home: Dir.home, max_idle_minutes: DEFAULT_MAX_IDLE_MINUTES)
+    procs = parse_ps(ps_output)
+    max_idle_seconds = max_idle_minutes * 60
+    browser_pids = {}
+
+    procs.each_value do |p|
+      if agent_browser_daemon?(p) && p[:elapsed_seconds] >= max_idle_seconds
+        browser_pids[p[:pid]] = true
+      elsif runaway_browser?(p)
+        browser_pids[p[:pid]] = true
+        cur = procs[p[:ppid]]
+        while cur && (agent_browser_daemon?(cur) || agent_browser_chrome?(cur))
+          browser_pids[cur[:pid]] = true
+          break if cur[:ppid] == 1 || cur[:ppid] == cur[:pid]
+
+          cur = procs[cur[:ppid]]
+        end
+      elsif (agent_browser_chrome?(p) || orphaned_chrome_for_testing?(p)) &&
+            p[:ppid] == 1 && p[:elapsed_seconds] >= max_idle_seconds
+        browser_pids[p[:pid]] = true
+      end
+    end
+
+    # Include descendants of any marked daemon or browser process
+    changed = true
+    while changed
+      changed = false
+      procs.each_value do |p|
+        next if browser_pids[p[:pid]]
+        next unless browser_pids[p[:ppid]]
+
+        browser_pids[p[:pid]] = true
+        changed = true
+      end
+    end
+
+    # Order: daemons first (cleanly closes sockets/profiles), then children
+    browser_reap = browser_pids.keys.map { |pid| procs[pid] }.sort_by do |p|
+      [agent_browser_daemon?(p) ? 0 : 1, p[:pid]]
+    end
+
+    dev_servers = procs.each_value.select do |p|
+      !browser_pids[p[:pid]] && orphaned_dev_server?(p, home: home, max_idle_seconds: max_idle_seconds)
+    end.sort_by { |p| p[:pid] }
+
+    { browser_reap: browser_reap, dev_servers: dev_servers }
+  end
+
+  def default_signal(sig, pid)
+    Process.kill(sig, pid)
+  rescue Errno::ESRCH, Errno::EPERM
+    nil
+  end
+
+  def default_alive?(pid)
+    Process.kill(0, pid)
+    true
+  rescue Errno::ESRCH
+    false
+  rescue Errno::EPERM
+    true
+  end
+
+  def default_notify(title, message)
+    esc = ->(s) { s.to_s.gsub('\\', '\\\\').gsub('"', '\"') }
+    script = %(display notification "#{esc.call(message)}" with title "#{esc.call(title)}")
+    Open3.capture3('osascript', '-e', script)
+  rescue StandardError
+    nil
+  end
+
+  def reap_pids(targets, grace_seconds:, signal_fn:, alive_fn:)
+    return if targets.empty?
+
+    targets.each { |p| signal_fn.call('TERM', p[:pid]) }
+    sleep(grace_seconds) if grace_seconds.positive?
+    targets.each do |p|
+      signal_fn.call('KILL', p[:pid]) if alive_fn.call(p[:pid])
+    end
+  end
+
+  def execute(ps_output, home: Dir.home, max_idle_minutes: DEFAULT_MAX_IDLE_MINUTES,
+              dry_run: false, kill_servers: false, grace_seconds: DEFAULT_GRACE_SECONDS,
+              signal_fn: method(:default_signal), alive_fn: method(:default_alive?),
+              notify_fn: method(:default_notify), io: $stdout)
+    result = plan(ps_output, home: home, max_idle_minutes: max_idle_minutes)
+    browsers = result[:browser_reap]
+    servers = result[:dev_servers]
+
+    if dry_run
+      browsers.each do |p|
+        io.puts "[DRY RUN] Would reap browser PID #{p[:pid]} (etime=#{p[:etime]}, cpu=#{p[:cpu]}%): #{p[:cmd][0, 120]}"
+      end
+      servers.each do |p|
+        action = kill_servers ? 'Would kill orphaned dev server' : 'Orphaned dev server'
+        io.puts "[DRY RUN] #{action} PID #{p[:pid]} (etime=#{p[:etime]}): #{p[:cmd][0, 120]}"
+      end
+      return result
+    end
+
+    if browsers.any?
+      browsers.each do |p|
+        io.puts "Reaping browser PID #{p[:pid]} (etime=#{p[:etime]}, cpu=#{p[:cpu]}%): #{p[:cmd][0, 120]}"
+      end
+      reap_pids(browsers, grace_seconds: grace_seconds, signal_fn: signal_fn, alive_fn: alive_fn)
+    end
+
+    if servers.any?
+      if kill_servers
+        servers.each do |p|
+          io.puts "Killing orphaned dev server PID #{p[:pid]} (etime=#{p[:etime]}): #{p[:cmd][0, 120]}"
+        end
+        reap_pids(servers, grace_seconds: grace_seconds, signal_fn: signal_fn, alive_fn: alive_fn)
+      else
+        servers.each do |p|
+          io.puts "Orphaned dev server PID #{p[:pid]} (etime=#{p[:etime]}): #{p[:cmd][0, 120]}"
+        end
+        summary = servers.map { |p| "PID #{p[:pid]} (#{p[:etime]})" }.join(', ')
+        notify_fn.call(
+          'Orphaned dev servers detected',
+          "#{servers.size} orphaned server(s): #{summary}. Run: reap-orphans --kill-servers"
+        )
+      end
+    end
+
+    result
+  end
+
+  def capture_ps
+    stdout, stderr, status = Open3.capture3('ps', '-eww', '-o', 'pid=,ppid=,etime=,%cpu=,time=,command=')
+    raise "ps failed: #{stderr}" unless status.success?
+
+    stdout
+  end
+
+  def run_cli(argv)
+    options = {
+      dry_run: false,
+      kill_servers: false,
+      max_idle_minutes: DEFAULT_MAX_IDLE_MINUTES
+    }
+
+    parser = OptionParser.new do |opts|
+      opts.banner = 'Usage: reap-orphans [options]'
+      opts.on('--dry-run', 'Show actions without sending signals or notifications') { options[:dry_run] = true }
+      opts.on('--kill-servers', 'Terminate orphaned PPID=1 project dev servers instead of notifying') do
+        options[:kill_servers] = true
+      end
+      opts.on('--max-idle-minutes N', Integer,
+              "Idle age threshold in minutes (default: #{DEFAULT_MAX_IDLE_MINUTES})") do |n|
+        options[:max_idle_minutes] = n
+      end
+      opts.on('-h', '--help', 'Show this help message') do
+        puts opts
+        return 0
+      end
+    end
+
+    parser.parse!(argv)
+    execute(
+      capture_ps,
+      max_idle_minutes: options[:max_idle_minutes],
+      dry_run: options[:dry_run],
+      kill_servers: options[:kill_servers]
+    )
+    0
+  end
+end
+
+exit(OrphanReaper.run_cli(ARGV)) if __FILE__ == $PROGRAM_NAME
