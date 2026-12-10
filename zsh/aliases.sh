@@ -59,7 +59,11 @@ safe_alias t 'tuicr'
 safe_alias tw 'tuicr -w'
 safe_alias tpr 'tuicr pr'
 safe_alias diz 'j diz && pnpm tools-dev run web'
+
+# Laravel
 safe_alias lr 'laravel'
+safe_alias lrd 'laravel dev'
+safe_alias lrm 'laravel migrate'
 
 # Update ZPrezto
 safe_alias zpu 'pushd ~/.zprezto && git pull && git submodule update --init --recursive && popd'
