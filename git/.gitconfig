@@ -162,7 +162,7 @@
 [tag]
 	gpgSign = true
 [hook "betterleaks"]
-	command = betterleaks git --pre-commit --staged --redact --no-banner
+	command = bash -o pipefail -c 'git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --redact --no-banner'
 	event = pre-commit
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
