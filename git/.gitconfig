@@ -158,7 +158,6 @@
 	required = true
 [init]
 	defaultBranch = main
-	defaultObjectFormat = sha256
 [tag]
 	gpgSign = true
 [hook "betterleaks"]
