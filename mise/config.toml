@@ -26,7 +26,7 @@ rust = "latest"
 minimum_release_age = "3d"
 # Trusted runtimes and gopls can update immediately; other tools retain the delay.
 minimum_release_age_excludes = [
-  "go", "python", "node", "ruby", "erlang", "elixir", "zig", "clojure", "java",
+  "go", "python", "node", "ruby", "erlang", "elixir", "zig", "clojure", "java", "rust",
   "go:golang.org/x/tools/gopls",
 ]
 
